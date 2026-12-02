@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Meet Momo Bot — an interactive DIY robot kit from Arun Hobbies. Build, explore, customize and play.">
+  <title>Momo Bot | Arun Hobbies — Interactive Experience</title>
+  <style>
+    :root {
+      --bg: #0e1014;
+      --bg2: #14171d;
+      --panel: #181b22;
+      --panel2: #1f232c;
+      --text: #f7f7f5;
+      --muted: #a4a9b5;
+      --orange: #ff8a32;
+      --orange2: #ffb15c;
+      --led: #3b82f6;
+      --led-rgb: 59, 130, 246;
+      --red-case: #c92534;
+      --mat-green: #114c45;
+      --line: rgba(255,255,255,.10);
+      --max: 1180px;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(circle at 80% 10%, rgba(var(--led-rgb), .08), transparent 36%),
+        radial-gradient(circle at 12% 35%, rgba(255, 138, 50, .06), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    img { max-width: 100%; }
+
+    .container { width: min(var(--max), calc(100% - 40px)); margin: auto; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%; z-index: 60;
+      background: linear-gradient(90deg, var(--orange), var(--led));
+      box-shadow: 0 0 12px rgba(var(--led-rgb), .8);
+      transition: width .08s linear;
+    }
+
+    /* Announcement bar */
+    .announcement {
+      text-align: center; padding: 9px 16px; font-size: .78rem;
+      color: #1a120b; background: var(--orange); font-weight: 800; letter-spacing: .05em;
+      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #1a120b;
+      animation: pulseDot 1.6s infinite ease-in-out;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: .45; }
+    }
+
+    /* Header & Nav */
+    header {
+      position: sticky; top: 0; z-index: 40; backdrop-filter: blur(18px);
+      background: rgba(14,16,20,.82); border-bottom: 1px solid var(--line);
+    }
+    .nav { height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .brand { font-weight: 900; letter-spacing: .08em; font-size: 1.06rem; display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 7px; background: var(--red-case);
+      border: 1.5px solid rgba(255,255,255,.35); display: grid; place-items: center;
+      box-shadow: 0 0 14px rgba(var(--led-rgb), .55);
+      font-size: .75rem; font-weight: 900; color: #fff;
+    }
+    .brand span { color: var(--orange); }
+    .nav-links { display: flex; align-items: center; gap: 22px; color: #c5c6cb; font-size: .88rem; }
+    .nav-links a { position: relative; padding: 6px 0; transition: color .2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--orange2); }
+    .nav-links a.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
+      background: var(--orange); border-radius: 2px;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--panel); font-size: .8rem; cursor: pointer;
+      transition: border-color .2s, background .2s, transform .15s;
+    }
+    .icon-pill:hover { border-color: var(--orange); transform: translateY(-1px); }
+    .led-swatch-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--led);
+      box-shadow: 0 0 10px var(--led);
+    }
+    .menu-toggle {
+      display: none; width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--panel); cursor: pointer;
+      place-items: center; font-size: 1.15rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 13px 21px; border-radius: 10px; border: 1px solid transparent;
+      background: var(--orange); color: #17100a; font-weight: 850; cursor: pointer;
+      transition: transform .2s, background .2s, border-color .2s, box-shadow .2s;
+    }
+    .btn:hover { transform: translateY(-2px); background: var(--orange2); box-shadow: 0 10px 26px rgba(255,138,50,.22); }
+    .btn:active { transform: translateY(0); }
+    .btn-outline { background: transparent; color: var(--text); border-color: rgba(255,255,255,.22); }
+    .btn-outline:hover { border-color: var(--orange); background: rgba(255,138,50,.09); box-shadow: none; }
+    .btn-sm { padding: 9px 14px; font-size: .84rem; border-radius: 8px; }
+
+    /* Hero */
+    .hero { padding: 68px 0 76px; position: relative; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: .96fr 1.04fr; gap: 48px; align-items: center; position: relative; }
+    .eyebrow { color: var(--orange2); text-transform: uppercase; letter-spacing: .19em; font-size: .75rem; font-weight: 850; }
+    h1 { font-size: clamp(3rem, 6.5vw, 5.8rem); line-height: .96; letter-spacing: -.06em; margin: 14px 0 20px; }
+    h1 span { color: var(--orange); }
+    .hero-copy { color: var(--muted); max-width: 490px; font-size: 1.06rem; }
+    .hero-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .chip {
+      font-size: .78rem; padding: 6px 11px; border-radius: 999px;
+      background: rgba(255,255,255,.04); border: 1px solid var(--line); color: #d5d8e0;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+    .price-line { display: flex; align-items: baseline; gap: 12px; margin-top: 24px; }
+    .price { font-size: 2rem; font-weight: 900; }
+    .price-note { color: var(--muted); font-size: .85rem; }
+
+    /* Interactive Hero Photo Stage */
+    .hero-stage {
+      position: relative; border-radius: 24px; padding: 18px;
+      background: linear-gradient(160deg, #1b1e26, #121419);
+      border: 1px solid var(--line);
+      box-shadow: 0 28px 64px rgba(0,0,0,.55), 0 0 60px rgba(var(--led-rgb), .18);
+      transition: box-shadow .35s ease;
+    }
+    .photo-tilt-wrap {
+      position: relative; border-radius: 16px; overflow: hidden;
+      background: #0a0b0e; border: 1px solid rgba(255,255,255,.09);
+      transform-style: preserve-3d; transition: transform .18s ease-out;
+      aspect-ratio: 4 / 3.4;
+    }
+    .photo-tilt-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: filter .35s ease, transform .35s ease;
+    }
+    .photo-aura {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 48% 58%, rgba(var(--led-rgb), .32), transparent 58%);
+      mix-blend-mode: screen; transition: opacity .35s ease, background .35s ease;
+    }
+    .photo-badges {
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none;
+    }
+    .live-badge {
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 11px; border-radius: 999px; font-size: .74rem; font-weight: 700;
+      background: rgba(12,14,18,.78); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.16);
+    }
+    .live-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--led); box-shadow: 0 0 8px var(--led); }
+
+    /* Photo Hotspots */
+    .hotspot {
+      position: absolute; width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid #fff; background: rgba(255,138,50,.92); color: #120d07;
+      font-weight: 900; font-size: .8rem; cursor: pointer; display: grid; place-items: center;
+      transform: translate(-50%, -50%) scale(0); opacity: 0;
+      box-shadow: 0 0 0 0 rgba(255,138,50,.65);
+      transition: transform .25s ease, opacity .25s ease, background .2s;
+      z-index: 4;
+    }
+    .photo-tilt-wrap.show-hotspots .hotspot {
+      transform: translate(-50%, -50%) scale(1); opacity: 1;
+      animation: hotspotRing 2s infinite;
+    }
+    .hotspot.active { background: var(--led); color: #fff; transform: translate(-50%, -50%) scale(1.18) !important; }
+    @keyframes hotspotRing {
+      0% { box-shadow: 0 0 0 0 rgba(255,138,50,.55); }
+      70% { box-shadow: 0 0 0 12px rgba(255,138,50,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,138,50,0); }
+    }
+    .hotspot-card {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(255,255,255,.04); border: 1px solid var(--line);
+      font-size: .85rem; color: var(--muted); display: none;
+      animation: fadeUp .2s ease;
+    }
+    .hotspot-card.visible { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .hotspot-card strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+    .stage-controls {
+      margin-top: 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .swatch-row { display: flex; align-items: center; gap: 8px; }
+    .swatch-label { font-size: .75rem; color: var(--muted); margin-right: 4px; }
+    .swatch {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25);
+      cursor: pointer; transition: transform .15s, border-color .2s;
+    }
+    .swatch:hover { transform: scale(1.15); }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 12px currentColor; transform: scale(1.12); }
+
+    /* Sections */
+    .section { padding: 84px 0; position: relative; }
+    .section-alt { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .section-head { max-width: 680px; margin-bottom: 38px; }
+    .section-head h2 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.08; letter-spacing: -.04em; margin: 12px 0; }
+    .section-head p { color: var(--muted); }
+
+    /* Interactive Workbench Simulator */
+    .sim-grid {
+      display: grid; grid-template-columns: 1.12fr .88fr; gap: 22px; align-items: stretch;
+    }
+    .workbench {
+      position: relative; border-radius: 22px; padding: 28px 22px 22px;
+      border: 1px solid rgba(56, 178, 154, .28);
+      background-color: #0b2623;
+      background-image:
+        linear-gradient(rgba(94, 234, 212, .12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(94, 234, 212, .12) 1px, transparent 1px),
+        linear-gradient(rgba(94, 234, 212, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(94, 234, 212, .05) 1px, transparent 1px);
+      background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 410px;
+      overflow: hidden;
+    }
+    .workbench::after {
+      content: "ARUN HOBBIES · WORKBENCH MAT · 10mm GRID";
+      position: absolute; bottom: 10px; right: 16px; font-size: .68rem; letter-spacing: .16em;
+      color: rgba(153, 246, 228, .42); font-weight: 700; pointer-events: none;
+    }
+    .rig-stage {
+      display: flex; align-items: flex-end; justify-content: center; gap: 18px;
+      margin: auto 0; padding: 22px 6px 14px; position: relative;
+    }
+    .rig-floor-glow {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 78%; height: 44px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(var(--led-rgb), .55), transparent 72%);
+      filter: blur(12px); transition: opacity .25s, transform .15s;
+      pointer-events: none;
+    }
+    .sim-speaker {
+      width: 108px; height: 186px; border-radius: 20px 20px 14px 14px;
+      background: linear-gradient(155deg, #242730, #111318);
+      border: 1px solid rgba(255,255,255,.12);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      position: relative; box-shadow: 0 18px 34px rgba(0,0,0,.6);
+    }
+    .speaker-cone {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: radial-gradient(circle at center, #0d0f14 26%, #1e222b 28%, #101217 65%, #282c36 100%);
+      border: 2px solid rgba(var(--led-rgb), .55);
+      box-shadow: inset 0 0 18px rgba(var(--led-rgb), .65), 0 0 16px rgba(var(--led-rgb), .32);
+      display: grid; place-items: center;
+      transition: transform .08s ease-out, box-shadow .12s ease;
+    }
+    .speaker-cap {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4b5263, #13151b);
+    }
+    .speaker-brand { font-size: .58rem; letter-spacing: .2em; color: rgba(255,255,255,.32); font-weight: 700; }
+
+    /* Virtual Momo Bot Box */
+    .momo-unit {
+      position: relative; width: 158px; height: 158px; border-radius: 20px;
+      background: linear-gradient(145deg, #d82b3b, #9e1724);
+      border: 2px solid rgba(255,255,255,.22);
+      box-shadow:
+        0 0 36px rgba(var(--led-rgb), .65),
+        inset 0 2px 12px rgba(255,255,255,.25),
+        0 20px 34px rgba(0,0,0,.65);
+      display: grid; place-items: center; cursor: pointer;
+      transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
+      user-select: none;
+    }
+    .momo-unit:hover { transform: translateY(-4px) scale(1.02); }
+    .momo-unit:active { transform: scale(.97); }
+    .momo-tab {
+      position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+      width: 34px; height: 20px; border-radius: 12px 12px 0 0;
+      background: #e5e7eb; border: 2px solid rgba(255,255,255,.45);
+      box-shadow: 0 0 16px rgba(var(--led-rgb), .85);
+    }
+    .momo-tab::after {
+      content: ""; position: absolute; top: 5px; left: 50%; transform: translateX(-50%);
+      width: 9px; height: 9px; border-radius: 50%; background: #142b28;
+    }
+    .momo-screw {
+      position: absolute; width: 11px; height: 11px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f3f4f6, #6b7280);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.6);
+    }
+    .momo-screw.tl { top: 10px; left: 10px; }
+    .momo-screw.tr { top: 10px; right: 10px; }
+    .momo-screw.bl { bottom: 10px; left: 10px; }
+    .momo-screw.br { bottom: 10px; right: 10px; }
+
+    .momo-badge {
+      width: 108px; height: 108px; border-radius: 18px;
+      background: radial-gradient(circle at 50% 35%, #252a34, #14171f);
+      border: 2px solid #f5e6c8;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 8px;
+      box-shadow: 0 6px 16px rgba(0,0,0,.45);
+    }
+    .momo-eyes { display: flex; gap: 14px; margin-bottom: 6px; }
+    .momo-eye {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--led); box-shadow: 0 0 12px var(--led);
+      transition: transform .15s, height .15s, background .2s;
+    }
+    .momo-unit.blink .momo-eye { height: 3px; transform: translateY(5px); }
+    .momo-badge-title { font-weight: 900; font-size: .82rem; color: #f6e3b4; letter-spacing: .04em; line-height: 1.05; }
+    .momo-badge-sub { font-size: .52rem; letter-spacing: .18em; color: var(--orange2); margin-top: 2px; font-weight: 800; }
+
+    .momo-unit.off {
+      box-shadow: 0 20px 34px rgba(0,0,0,.65);
+      filter: brightness(.65);
+    }
+    .momo-unit.off .momo-eye { background: #333844; box-shadow: none; }
+    .workbench.off .speaker-cone { border-color: rgba(255,255,255,.12); box-shadow: none; }
+    .workbench.off .rig-floor-glow { opacity: 0 !important; }
+
+    /* Visualizer bar strip */
+    .viz-bars {
+      display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px;
+      height: 44px; align-items: end; padding: 6px 10px; border-radius: 12px;
+      background: rgba(0,0,0,.35); border: 1px solid rgba(94, 234, 212, .18);
+      margin-top: 8px;
+    }
+    .viz-bar {
+      height: 14%; border-radius: 3px;
+      background: linear-gradient(180deg, var(--orange2), var(--led));
+      transition: height .09s ease-out, opacity .2s;
+    }
+
+    /* Simulator Console */
+    .sim-console {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 22px;
+      padding: 24px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .console-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--line);
+    }
+    .power-btn {
+      padding: 9px 15px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2);
+      background: #142a21; color: #6ee7b7; font-weight: 800; font-size: .82rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; transition: all .2s;
+    }
+    .power-btn.off { background: #29181b; color: #fca5a5; border-color: rgba(248,113,113,.35); }
+    .control-group label {
+      display: flex; justify-content: space-between; font-size: .78rem;
+      text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 9px; font-weight: 700;
+    }
+    .pill-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mode-pill {
+      padding: 8px 12px; border-radius: 9px; border: 1px solid var(--line);
+      background: var(--panel2); font-size: .82rem; cursor: pointer; transition: all .18s;
+    }
+    .mode-pill:hover { border-color: var(--orange); }
+    .mode-pill.active {
+      background: rgba(255,138,50,.15); border-color: var(--orange); color: var(--orange2); font-weight: 700;
+    }
+    .range-slider {
+      width: 100%; accent-color: var(--orange); cursor: pointer; height: 6px;
+    }
+    .sound-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sound-btn {
+      padding: 11px 10px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--panel2); font-size: .82rem; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      transition: transform .15s, border-color .2s, background .2s;
+    }
+    .sound-btn:hover { border-color: var(--led); transform: translateY(-2px); }
+    .sound-btn.playing { border-color: #34d399; background: rgba(16, 185, 129, .14); color: #6ee7b7; }
+    .sim-hint { font-size: .78rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+
+    /* Interactive X-Ray / About Explorer */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 42px; align-items: center; }
+    .xray-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 22px;
+      padding: 22px; position: relative;
+    }
+    .xray-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; }
+    .xray-diagram {
+      position: relative; min-height: 290px; border-radius: 16px;
+      background: radial-gradient(circle at 50% 45%, rgba(var(--led-rgb), .14), #111318 70%);
+      border: 1px solid var(--line); display: grid; place-items: center; padding: 20px; overflow: hidden;
+    }
+    .xray-part {
+      position: relative; width: 200px; height: 200px; border-radius: 24px;
+      border: 2px solid rgba(255,255,255,.22); background: rgba(201, 37, 52, .88);
+      display: grid; place-items: center; transition: all .35s ease;
+      box-shadow: 0 0 36px rgba(var(--led-rgb), .32);
+    }
+    .xray-diagram.xray-on .xray-part {
+      background: rgba(20, 26, 36, .65);
+      border-style: dashed; border-color: rgba(94, 234, 212, .65);
+    }
+    .xray-pcb {
+      width: 126px; height: 126px; border-radius: 14px;
+      background: #0d3b31; border: 1.5px solid #34d399;
+      display: grid; place-items: center; opacity: .15; transform: scale(.88);
+      transition: all .35s ease; position: relative;
+    }
+    .xray-diagram.xray-on .xray-pcb { opacity: 1; transform: scale(1); }
+    .xray-chip {
+      width: 48px; height: 48px; border-radius: 8px; background: #181a20;
+      border: 1px solid #9ca3af; display: grid; place-items: center;
+      font-size: .62rem; font-weight: 800; color: #6ee7b7; letter-spacing: .08em;
+    }
+    .part-pin {
+      position: absolute; padding: 6px 11px; border-radius: 999px; font-size: .74rem; font-weight: 750;
+      background: rgba(16,18,24,.92); border: 1px solid rgba(255,255,255,.24);
+      cursor: pointer; transition: all .2s; white-space: nowrap;
+    }
+    .part-pin:hover, .part-pin.active {
+      background: var(--orange); color: #17100a; border-color: var(--orange2); transform: scale(1.06);
+    }
+    .pin-1 { top: 16px; left: 16px; }
+    .pin-2 { top: 16px; right: 16px; }
+    .pin-3 { bottom: 16px; left: 16px; }
+    .pin-4 { bottom: 16px; right: 16px; }
+    .xray-info {
+      margin-top: 14px; padding: 14px 16px; border-radius: 12px;
+      background: var(--panel2); border: 1px solid var(--line); min-height: 78px;
+    }
+    .xray-info h4 { font-size: .95rem; color: var(--orange2); margin-bottom: 4px; }
+    .xray-info p { font-size: .86rem; color: var(--muted); }
+
+    .about-text h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; margin: 12px 0 18px; }
+    .about-text p { color: var(--muted); margin-bottom: 14px; }
+    .persona-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 14px; }
+    .persona-box {
+      padding: 15px 17px; border-radius: 12px; background: var(--panel);
+      border: 1px solid var(--line); font-size: .9rem; color: #d5d8e0; margin-bottom: 20px;
+    }
+
+    /* Features with cursor glow */
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feature {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px;
+      position: relative; overflow: hidden; transition: border-color .25s, transform .25s;
+    }
+    .feature:hover { border-color: rgba(255,138,50,.45); transform: translateY(-4px); }
+    .feature-icon { font-size: 1.75rem; margin-bottom: 14px; }
+    .feature h3 { margin-bottom: 8px; font-size: 1.08rem; }
+    .feature p { color: var(--muted); font-size: .92rem; }
+
+    /* Interactive Build Journey */
+    .journey-wrap {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 28px;
+    }
+    .journey-progress-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .progress-track {
+      width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,.08);
+      overflow: hidden; margin-bottom: 24px;
+    }
+    .progress-fill {
+      height: 100%; width: 33%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--orange), #34d399);
+      transition: width .35s ease;
+    }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .step-card {
+      background: var(--panel2); border: 1px solid var(--line); border-radius: 15px; padding: 20px;
+      cursor: pointer; transition: all .2s; text-align: left;
+    }
+    .step-card:hover { border-color: rgba(255,138,50,.5); }
+    .step-card.active {
+      border-color: var(--orange); background: rgba(255,138,50,.08);
+      box-shadow: 0 10px 26px rgba(0,0,0,.28);
+    }
+    .step-number { color: var(--orange); font-size: .76rem; font-weight: 900; letter-spacing: .12em; margin-bottom: 10px; }
+    .step-card h3 { margin-bottom: 6px; font-size: 1.05rem; }
+    .step-card p { color: var(--muted); font-size: .88rem; }
+
+    .checklist-box {
+      margin-top: 20px; padding: 18px 20px; border-radius: 14px;
+      background: rgba(0,0,0,.22); border: 1px solid var(--line);
+      display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: center;
+    }
+    .check-items { display: grid; gap: 10px; }
+    .check-item {
+      display: flex; align-items: center; gap: 10px; font-size: .9rem; cursor: pointer;
+      padding: 8px 10px; border-radius: 8px; transition: background .15s;
+    }
+    .check-item:hover { background: rgba(255,255,255,.04); }
+    .check-item input { width: 17px; height: 17px; accent-color: #34d399; cursor: pointer; }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+    .step-stage-preview {
+      padding: 18px; border-radius: 12px; background: var(--panel);
+      border: 1px dashed rgba(255,255,255,.18); text-align: center;
+    }
+    .step-stage-emoji { font-size: 2.3rem; margin-bottom: 8px; }
+    .step-stage-preview strong { display: block; margin-bottom: 4px; }
+    .step-stage-preview p { font-size: .84rem; color: var(--muted); }
+
+    /* Interactive Gallery */
+    .gallery-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .gallery-card {
+      aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; position: relative;
+      background: var(--panel); border: 1px solid var(--line); cursor: pointer;
+      transition: transform .22s, border-color .22s;
+    }
+    .gallery-card:hover { transform: translateY(-4px); border-color: var(--orange); }
+    .gallery-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+    .gallery-card:hover img { transform: scale(1.05); }
+    .gallery-caption {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px;
+      background: linear-gradient(transparent, rgba(10,12,16,.92));
+      font-size: .82rem; display: flex; justify-content: space-between; align-items: center;
+    }
+    .gallery .placeholder {
+      height: 100%; display: grid; place-items: center; text-align: center;
+      color: var(--muted); padding: 18px; font-size: .84rem;
+    }
+
+    /* Interactive Order Builder */
+    .buy-panel {
+      background: linear-gradient(130deg, #271f1a, #171920 65%);
+      border: 1px solid rgba(255,138,50,.35); border-radius: 24px; padding: 36px;
+      display: grid; grid-template-columns: 1.05fr .95fr; gap: 32px; align-items: start;
+    }
+    .buy-panel h2 { font-size: clamp(1.9rem, 3.8vw, 2.9rem); line-height: 1.08; margin: 10px 0 12px; }
+    .buy-panel p { color: var(--muted); }
+    .order-card {
+      background: rgba(14,16,20,.72); border: 1px solid var(--line);
+      border-radius: 18px; padding: 22px; display: grid; gap: 15px;
+    }
+    .order-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .qty-box {
+      display: inline-flex; align-items: center; border: 1px solid var(--line);
+      border-radius: 10px; overflow: hidden; background: var(--panel);
+    }
+    .qty-box button {
+      width: 36px; height: 36px; border: none; background: transparent; cursor: pointer;
+      font-weight: 800; font-size: 1.1rem;
+    }
+    .qty-box button:hover { background: rgba(255,255,255,.08); }
+    .qty-box span { min-width: 34px; text-align: center; font-weight: 800; }
+    .input-field {
+      width: 100%; padding: 10px 13px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--panel); font-size: .88rem;
+      outline: none; transition: border-color .2s;
+    }
+    .input-field:focus { border-color: var(--orange); }
+    .msg-preview {
+      padding: 11px 13px; border-radius: 10px; background: rgba(255,255,255,.03);
+      border: 1px dashed rgba(255,255,255,.16); font-size: .8rem; color: #cfd3dc;
+    }
+    .buy-price { font-size: 2.2rem; font-weight: 950; color: var(--orange2); }
+
+    /* Interactive FAQ Accordion */
+    .faq-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+    .faq-search { max-width: 320px; }
+    .faq-list { display: grid; gap: 10px; max-width: 880px; }
+    .faq-item {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+      transition: border-color .2s;
+    }
+    .faq-item.open { border-color: rgba(255,138,50,.45); }
+    .faq-q {
+      width: 100%; text-align: left; background: none; border: none; padding: 18px 22px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      font-weight: 700; font-size: 1rem; cursor: pointer;
+    }
+    .faq-plus {
+      width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line);
+      display: grid; place-items: center; font-weight: 700; color: var(--orange2);
+      transition: transform .25s ease;
+      flex-shrink: 0;
+    }
+    .faq-item.open .faq-plus { transform: rotate(45deg); background: rgba(255,138,50,.14); }
+    .faq-a {
+      max-height: 0; overflow: hidden; transition: max-height .28s ease, padding .28s ease;
+      padding: 0 22px; color: var(--muted); font-size: .92rem;
+    }
+    .faq-item.open .faq-a { max-height: 220px; padding: 0 22px 18px; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--line); padding: 32px 0; color: var(--muted); font-size: .88rem; }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .footer-row strong { color: var(--text); }
+
+    /* Lightbox Modal */
+    .modal {
+      position: fixed; inset: 0; z-index: 80; background: rgba(6,8,12,.86); backdrop-filter: blur(10px);
+      display: none; place-items: center; padding: 20px;
+    }
+    .modal.open { display: grid; }
+    .modal-box {
+      max-width: 820px; width: 100%; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 20px; padding: 18px; position: relative;
+    }
+    .modal-box img { width: 100%; max-height: 72vh; object-fit: contain; border-radius: 12px; background: #090a0d; }
+    .modal-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 12px; }
+
+    /* Mobile drawer */
+    .mobile-drawer {
+      display: none; position: fixed; inset: 74px 0 auto 0; z-index: 35;
+      background: rgba(16,18,24,.97); border-bottom: 1px solid var(--line);
+      padding: 18px 20px; gap: 12px; flex-direction: column;
+    }
+    .mobile-drawer.open { display: flex; }
+
+    /* Toast & Back to top */
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1b2029; border: 1px solid var(--orange); color: var(--text);
+      padding: 10px 18px; border-radius: 999px; font-size: .86rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 90;
+      box-shadow: 0 12px 30px rgba(0,0,0,.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .to-top {
+      position: fixed; right: 20px; bottom: 22px; width: 42px; height: 42px;
+      border-radius: 50%; border: 1px solid var(--line); background: var(--panel2);
+      cursor: pointer; display: grid; place-items: center; opacity: 0; pointer-events: none;
+      transition: opacity .25s, transform .2s; z-index: 50;
+    }
+    .to-top.visible { opacity: 1; pointer-events: auto; }
+    .to-top:hover { border-color: var(--orange); transform: translateY(-2px); }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 920px) {
+      .hero-grid, .sim-grid, .about-grid, .buy-panel, .checklist-box { grid-template-columns: 1fr; }
+      .features, .steps, .gallery { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .nav-links, .nav-actions .hide-sm { display: none; }
+      .menu-toggle { display: grid; }
+    }
+    @media (max-width: 540px) {
+      .container { width: min(100% - 28px, var(--max)); }
+      .features, .steps, .gallery, .sound-grid { grid-template-columns: 1fr; }
+      .section { padding: 60px 0; }
+      .rig-stage { gap: 10px; }
+      .sim-speaker { width: 76px; height: 140px; }
+      .speaker-cone { width: 48px; height: 48px; }
+      .momo-unit { width: 132px; height: 132px; }
+      .momo-badge { width: 92px; height: 92px; }
+      .hero-actions .btn { width: 100%; }
+      .buy-panel { padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <div class="announcement">
+    <span class="pulse-dot"></span>
+    <span>MEET MOMO BOT · INTERACTIVE DIY ROBOT EXPERIENCE · ₹999</span>
+  </div>
+
+  <header>
+    <nav class="container nav">
+      <a class="brand" href="#home">
+        <span class="brand-mark">A</span>
+        <span>ARUN <span>HOBBIES</span></span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#playground">Simulator</a>
+        <a href="#about">Inspect</a>
+        <a href="#features">Features</a>
+        <a href="#journey">Build</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-pill hide-sm" id="quickLedCycle" type="button" title="Cycle LED glow color">
+          <span class="led-swatch-dot"></span>
+          <span id="quickLedLabel">Blue LED</span>
+        </button>
+        <a class="btn btn-sm" href="#buy">Get Kit ↗</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#playground">Simulator</a>
+    <a href="#about">Inspect Hardware</a>
+    <a href="#features">Features</a>
+    <a href="#journey">Build Journey</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#faq">FAQ</a>
+    <a class="btn" href="#buy">Order Momo Bot ↗</a>
+  </div>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Arun Hobbies · Maker Edition</div>
+          <h1>BUILD IT.<br><span>MEET MOMO.</span></h1>
+          <p class="hero-copy">Get hands-on with DIY electronics and bring your own glowing Momo Bot to life. Test the live desk simulator, inspect the build, and customize your kit right here.</p>
+          <div class="hero-chips">
+            <span class="chip">🔧 DIY Assembly</span>
+            <span class="chip">💡 Ambient LED Glow</span>
+            <span class="chip">🔊 Desk Sound Companion</span>
+          </div>
+          <div class="hero-actions">
+            <a class="btn" href="#playground">Try Live Simulator <span>⚡</span></a>
+            <a class="btn btn-outline" href="#buy">Order Kit · ₹999</a>
+          </div>
+          <div class="price-line">
+            <div class="price">₹999</div>
+            <div class="price-note">Kit price · Shipping details confirmed at order</div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE PRODUCT STAGE -->
+        <div class="hero-stage" id="heroStage">
+          <div class="photo-tilt-wrap" id="heroTilt">
+            <img src="momo-hero.jpg" alt="Momo Bot glowing enclosure between speakers on a cutting mat" id="heroPhoto">
+            <div class="photo-aura" id="photoAura"></div>
+
+            <div class="photo-badges">
+              <span class="live-badge"><span class="dot"></span> Real Workbench Photo</span>
+              <button class="live-badge" id="toggleHotspotsBtn" type="button">📍 Inspect Setup</button>
+            </div>
+
+            <!-- Interactive Hotspots mapped to the uploaded photo -->
+            <button class="hotspot" style="left:47%; top:55%;" data-spot="enclosure" type="button" aria-label="Red Maker Enclosure">1</button>
+            <button class="hotspot" style="left:49%; top:39%;" data-spot="glow" type="button" aria-label="LED Diffuser & Mounting Tab">2</button>
+            <button class="hotspot" style="left:19%; top:43%;" data-spot="speakers" type="button" aria-label="Twin Desk Speakers">3</button>
+            <button class="hotspot" style="left:75%; top:76%;" data-spot="mat" type="button" aria-label="Maker Cutting Mat">4</button>
+          </div>
+
+          <div class="hotspot-card" id="hotspotCard">
+            <div>
+              <strong id="hotspotTitle">Click a numbered pin on the photo</strong>
+              <span id="hotspotDesc">Explore the enclosure, ambient LED glow, speakers, and workbench setup.</span>
+            </div>
+            <button class="btn btn-outline btn-sm" id="closeHotspot" type="button">Hide</button>
+          </div>
+
+          <div class="stage-controls">
+            <div class="swatch-row" role="group" aria-label="Ambient LED preview color">
+              <span class="swatch-label">Glow:</span>
+              <button class="swatch active" style="background:#3b82f6; color:#3b82f6;" data-color="#3b82f6" data-rgb="59,130,246" data-name="Blue LED" title="Electric Blue"></button>
+              <button class="swatch" style="background:#a855f7; color:#a855f7;" data-color="#a855f7" data-rgb="168,85,247" data-name="Neon Purple" title="Neon Purple"></button>
+              <button class="swatch" style="background:#ff8a32; color:#ff8a32;" data-color="#ff8a32" data-rgb="255,138,50" data-name="Maker Orange" title="Maker Orange"></button>
+              <button class="swatch" style="background:#10b981; color:#10b981;" data-color="#10b981" data-rgb="16,185,129" data-name="Emerald Glow" title="Emerald Glow"></button>
+              <button class="swatch" style="background:#ef4444; color:#ef4444;" data-color="#ef4444" data-rgb="239,68,68" data-name="Crimson LED" title="Crimson LED"></button>
+            </div>
+            <button class="btn btn-outline btn-sm" id="zoomHeroBtn" type="button">🔍 Zoom Photo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE WORKBENCH SIMULATOR -->
+    <section class="section section-alt" id="playground">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Interactive Playground</div>
+          <h2>Play with the Desk Setup.</h2>
+          <p>Inspired directly by the workbench photo — toggle power, switch LED modes, tap Momo Bot, or fire up the built-in Web Audio synth to watch the glow and speakers react in real time.</p>
+        </div>
+
+        <div class="sim-grid">
+          <div class="workbench" id="workbench">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span class="live-badge"><span class="dot"></span> <span id="simStatusText">POWER ON · STEADY MODE</span></span>
+              <span style="font-size:.76rem; color:#99f6e4;">Tip: Tap the bot!</span>
+            </div>
+
+            <div class="rig-stage">
+              <div class="rig-floor-glow" id="rigFloorGlow"></div>
+
+              <div class="sim-speaker" aria-hidden="true">
+                <div class="speaker-cone" id="coneL"><div class="speaker-cap"></div></div>
+                <div class="speaker-brand">AUDIO L</div>
+              </div>
+
+              <div class="momo-unit" id="momoUnit" role="button" tabindex="0" aria-label="Interactive Momo Bot — click to chirp and flash">
+                <div class="momo-tab"></div>
+                <span class="momo-screw tl"></span>
+                <span class="momo-screw tr"></span>
+                <span class="momo-screw bl"></span>
+                <span class="momo-screw br"></span>
+                <div class="momo-badge">
+                  <div class="momo-eyes">
+                    <span class="momo-eye"></span>
+                    <span class="momo-eye"></span>
+                  </div>
+                  <div class="momo-badge-title">Arun</div>
+                  <div class="momo-badge-sub">MOMO BOT</div>
+                </div>
+              </div>
+
+              <div class="sim-speaker" aria-hidden="true">
+                <div class="speaker-cone" id="coneR"><div class="speaker-cap"></div></div>
+                <div class="speaker-brand">AUDIO R</div>
+              </div>
+            </div>
+
+            <div class="viz-bars" id="vizBars" aria-hidden="true"></div>
+          </div>
+
+          <div class="sim-console">
+            <div class="console-header">
+              <div>
+                <div class="eyebrow" style="font-size:.7rem;">Control Deck</div>
+                <strong style="font-size:1.08rem;">Momo Bot Controller</strong>
+              </div>
+              <button class="power-btn" id="powerBtn" type="button">● POWER ON</button>
+            </div>
+
+            <div class="control-group">
+              <label><span>Lighting Mode</span><span id="modeLabel">Steady</span></label>
+              <div class="pill-grid" id="ledModes">
+                <button class="mode-pill active" data-mode="steady" type="button">Steady</button>
+                <button class="mode-pill" data-mode="pulse" type="button">Breathing</button>
+                <button class="mode-pill" data-mode="rainbow" type="button">RGB Flow</button>
+                <button class="mode-pill" data-mode="beat" type="button">Audio Sync</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label><span>Glow Intensity</span><span id="brightnessVal">85%</span></label>
+              <input class="range-slider" id="brightnessSlider" type="range" min="20" max="100" value="85">
+            </div>
+
+            <div class="control-group">
+              <label><span>Built-in Sound FX (Web Audio)</span><span>Interactive</span></label>
+              <div class="sound-grid">
+                <button class="sound-btn" id="fxBoot" type="button"><span>⚡</span>Boot Chime</button>
+                <button class="sound-btn" id="fxChirp" type="button"><span>🤖</span>Bot Chirp</button>
+                <button class="sound-btn" id="fxBeat" type="button"><span>🎵</span>Synth Beat</button>
+              </div>
+            </div>
+
+            <p class="sim-hint">This simulator previews the desk lighting &amp; sound-reactive experience right in your browser using synthesized audio (no external files required).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE ABOUT & X-RAY INSPECTOR -->
+    <section class="section" id="about">
+      <div class="container about-grid">
+        <div class="xray-card reveal">
+          <div class="xray-top">
+            <div>
+              <div class="eyebrow" style="font-size:.68rem;">Interactive Cutaway</div>
+              <strong>Inside the Enclosure</strong>
+            </div>
+            <button class="btn btn-outline btn-sm" id="xrayToggle" type="button">🔬 Toggle X-Ray</button>
+          </div>
+
+          <div class="xray-diagram" id="xrayDiagram">
+            <div class="xray-part">
+              <div class="xray-pcb">
+                <div class="xray-chip">CORE</div>
+              </div>
+            </div>
+            <button class="part-pin pin-1 active" data-part="faceplate" type="button">Faceplate &amp; Badge</button>
+            <button class="part-pin pin-2" data-part="diffuser" type="button">Top Tab &amp; Diffuser</button>
+            <button class="part-pin pin-3" data-part="pcb" type="button">Electronics Core</button>
+            <button class="part-pin pin-4" data-part="hardware" type="button">4× Corner Screws</button>
+          </div>
+
+          <div class="xray-info" id="xrayInfo">
+            <h4>Faceplate &amp; Arun Hobbies Badge</h4>
+            <p>Clean square maker front plate secured by four corner machine screws — easy to open, inspect, and customize.</p>
+          </div>
+        </div>
+
+        <div class="about-text">
+          <div class="eyebrow">Small bot. Big curiosity.</div>
+          <h2>More than a kit.<br><span style="color:var(--orange)">It's your build.</span></h2>
+          <p>Momo Bot is designed to make the world of DIY electronics and robotics approachable and exciting. Open the kit, explore the components, and enjoy building something truly yours.</p>
+
+          <div class="persona-tabs" role="tablist">
+            <button class="mode-pill active" data-persona="beginner" type="button">First-Time Builder</button>
+            <button class="mode-pill" data-persona="maker" type="button">DIY Maker</button>
+            <button class="mode-pill" data-persona="gift" type="button">Desk &amp; Gift Idea</button>
+          </div>
+          <div class="persona-box" id="personaBox">
+            Great if you're just getting curious about electronics — follow the steps, learn how components fit together, and finish with a glowing desk companion.
+          </div>
+
+          <a class="btn btn-outline" href="#journey">Walk through the build →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section section-alt" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Why Momo Bot?</div>
+          <h2>Made for curious minds.</h2>
+          <p>A hands-on project that brings creativity, electronics and the joy of making together.</p>
+        </div>
+        <div class="features">
+          <article class="feature reveal">
+            <div class="feature-icon">🛠️</div>
+            <h3>DIY Experience</h3>
+            <p>Enjoy the satisfaction of assembling your own robot enclosure and wiring from scratch.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon">⚡</div>
+            <h3>Explore Electronics</h3>
+            <p>Get familiar with the components, LED lighting and audio ideas behind a compact desk bot.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="feature-icon">🎁</div>
+            <h3>Desk Companion</h3>
+            <p>Pair it with your desk speakers or workspace mat as a glowing conversation starter.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE BUILD JOURNEY -->
+    <section class="section" id="journey">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Interactive Build Journey</div>
+          <h2>From parts to your bot.</h2>
+          <p>Click each stage or check off your build checklist to preview the journey from unboxing to powering up.</p>
+        </div>
+
+        <div class="journey-wrap reveal">
+          <div class="journey-progress-row">
+            <strong>Build Progress</strong>
+            <span id="progressLabel" style="color:var(--orange2); font-weight:800;">Step 1 of 3 · 0/4 tasks checked</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+          <div class="steps" id="stepCards">
+            <button class="step-card active" data-step="0" type="button">
+              <div class="step-number">STEP 01</div>
+              <h3>Unbox</h3>
+              <p>Open your Momo Bot kit and lay out the components on your desk or cutting mat.</p>
+            </button>
+            <button class="step-card" data-step="1" type="button">
+              <div class="step-number">STEP 02</div>
+              <h3>Build</h3>
+              <p>Connect the internals, align the glowing diffuser, and fasten the 4 corner screws.</p>
+            </button>
+            <button class="step-card" data-step="2" type="button">
+              <div class="step-number">STEP 03</div>
+              <h3>Enjoy</h3>
+              <p>Power up your creation, pair it beside your speakers, and watch your desk light up.</p>
+            </button>
+          </div>
+
+          <div class="checklist-box">
+            <div class="check-items" id="checklist">
+              <label class="check-item"><input type="checkbox"> <span>Unbox kit &amp; verify all parts</span></label>
+              <label class="check-item"><input type="checkbox"> <span>Assemble electronics inside the red enclosure</span></label>
+              <label class="check-item"><input type="checkbox"> <span>Secure faceplate with the 4 corner screws</span></label>
+              <label class="check-item"><input type="checkbox"> <span>Power on &amp; test the ambient glow</span></label>
+            </div>
+            <div class="step-stage-preview" id="stepPreview">
+              <div class="step-stage-emoji">📦</div>
+              <strong>Stage 1: Unbox &amp; Sort</strong>
+              <p>Clear a small workspace, inspect the enclosure and components, and get ready to build.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE GALLERY -->
+    <section class="section section-alt" id="gallery">
+      <div class="container">
+        <div class="gallery-toolbar">
+          <div class="section-head" style="margin-bottom:0;">
+            <div class="eyebrow">Take a closer look</div>
+            <h2>Momo Bot gallery.</h2>
+            <p>Click any photo to zoom in, or test your own local product photos right in the browser.</p>
+          </div>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📷 Preview Your Photo
+            <input type="file" id="customPhotoInput" accept="image/*" hidden>
+          </label>
+        </div>
+
+        <div class="gallery" id="galleryGrid">
+          <figure class="gallery-card" data-src="momo-hero.jpg" data-caption="Momo Bot glowing beside twin speakers on the cutting mat">
+            <img src="momo-hero.jpg" alt="Momo Bot desk setup with blue glow and speakers">
+            <figcaption class="gallery-caption"><span>Desk Glow Setup</span><span>🔍 Zoom</span></figcaption>
+          </figure>
+          <figure class="gallery-card" data-src="momo-1.jpg" data-caption="Assembled Momo Bot close-up">
+            <img src="momo-1.jpg" alt="Assembled Momo Bot" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+            <div class="placeholder" style="display:none;">Add photo: assembled Momo Bot<br><code>momo-1.jpg</code><br><small style="margin-top:6px; opacity:.75;">(or use Preview Your Photo above)</small></div>
+            <figcaption class="gallery-caption"><span>Assembled View</span><span>momo-1.jpg</span></figcaption>
+          </figure>
+          <figure class="gallery-card" data-src="momo-2.jpg" data-caption="Kit components on workbench">
+            <img src="momo-2.jpg" alt="Momo Bot kit components" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+            <div class="placeholder" style="display:none;">Add photo: kit components<br><code>momo-2.jpg</code><br><small style="margin-top:6px; opacity:.75;">(or use Preview Your Photo above)</small></div>
+            <figcaption class="gallery-caption"><span>Kit Contents</span><span>momo-2.jpg</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE ORDER BUILDER -->
+    <section class="section" id="buy">
+      <div class="container">
+        <div class="buy-panel">
+          <div>
+            <div class="eyebrow">Ready to build?</div>
+            <h2>Customize your order.</h2>
+            <p>Bring home the Momo Bot DIY kit from Arun Hobbies. Choose your quantity and preferred look below to generate an instant WhatsApp order message.</p>
+            <div style="margin-top:20px; display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;">
+              <div class="buy-price" id="totalPrice">₹999</div>
+              <span style="color:var(--muted); font-size:.9rem;">(<span id="unitBreakdown">1 × ₹999</span> · shipping confirmed on chat)</span>
+            </div>
+          </div>
+
+          <div class="order-card">
+            <div class="order-row">
+              <span style="font-weight:700; font-size:.92rem;">Quantity</span>
+              <div class="qty-box">
+                <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
+                <span id="qtyVal">1</span>
+                <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:.78rem; color:var(--muted); margin-bottom:7px; font-weight:700; text-transform:uppercase; letter-spacing:.08em;">Preferred Style Note</div>
+              <div class="pill-grid" id="styleOptions">
+                <button class="mode-pill active" data-style="Red Case + Blue LED" type="button">Red + Blue LED</button>
+                <button class="mode-pill" data-style="Red Case + Orange LED" type="button">Red + Orange LED</button>
+                <button class="mode-pill" data-style="Standard Kit" type="button">Standard Kit</button>
+              </div>
+            </div>
+
+            <input class="input-field" id="buyerName" type="text" placeholder="Your name (optional)">
+            <input class="input-field" id="buyerCity" type="text" placeholder="Delivery city / pincode (optional)">
+
+            <div class="msg-preview" id="msgPreview"></div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <!-- Replace 91XXXXXXXXXX with your actual WhatsApp Business number -->
+              <a class="btn" style="flex:1;" id="orderButton" href="#" target="_blank" rel="noopener">Order on WhatsApp ↗</a>
+              <button class="btn btn-outline" id="copyOrderBtn" type="button">📋 Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE FAQ ACCORDION -->
+    <section class="section section-alt" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Need to know more?</div>
+          <h2>Frequently asked questions.</h2>
+        </div>
+
+        <div class="faq-controls">
+          <input class="input-field faq-search" id="faqSearch" type="search" placeholder="Filter questions (e.g. price, box, order)...">
+          <button class="btn btn-outline btn-sm" id="faqToggleAll" type="button">Expand All</button>
+        </div>
+
+        <div class="faq-list" id="faqList">
+          <article class="faq-item open">
+            <button class="faq-q" type="button"><span>What is Momo Bot?</span><span class="faq-plus">+</span></button>
+            <div class="faq-a">Momo Bot is a fun DIY robot kit from Arun Hobbies designed to make exploring electronics and building your own desk companion approachable.</div>
+          </article>
+          <article class="faq-item">
+            <button class="faq-q" type="button"><span>What is the price?</span><span class="faq-plus">+</span></button>
+            <div class="faq-a">The listed kit price is ₹999 per kit. Use the order customizer above and contact us on WhatsApp to confirm shipping charges and current availability.</div>
+          </article>
+          <article class="faq-item">
+            <button class="faq-q" type="button"><span>How do I place an order?</span><span class="faq-plus">+</span></button>
+            <div class="faq-a">Pick your quantity and style in the "Customize your order" section and click "Order on WhatsApp", or copy the generated message to send to Arun Hobbies directly.</div>
+          </article>
+          <article class="faq-item">
+            <button class="faq-q" type="button"><span>What comes in the box?</span><span class="faq-plus">+</span></button>
+            <div class="faq-a">Please contact us on WhatsApp before ordering for the latest, confirmed kit contents and any optional accessories.</div>
+          </article>
+          <article class="faq-item">
+            <button class="faq-q" type="button"><span>Can I customize the LED glow color?</span><span class="faq-plus">+</span></button>
+            <div class="faq-a">Use the color swatches in the hero showcase or simulator to preview different looks, and mention your preference in the order note when messaging us.</div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div><strong>ARUN HOBBIES</strong><br>Build something interesting.</div>
+      <div>© <span id="year"></span> Arun Hobbies. All rights reserved.</div>
+      <a href="https://www.instagram.com/arun_hobbies/" target="_blank" rel="noopener">Instagram ↗</a>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Photo preview">
+    <div class="modal-box">
+      <img id="modalImg" src="" alt="Preview">
+      <div class="modal-foot">
+        <span id="modalCaption" style="font-size:.9rem; color:var(--muted);"></span>
+        <button class="btn btn-outline btn-sm" id="closeModal" type="button">Close ✕</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="to-top" id="toTopBtn" type="button" aria-label="Back to top">↑</button>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Year
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Toast helper
+    const toastEl = document.getElementById("toast");
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2300);
+    }
+
+    // Scroll progress, back-to-top, active nav link
+    const progressEl = document.getElementById("scrollProgress");
+    const toTopBtn = document.getElementById("toTopBtn");
+    const navAnchors = [...document.querySelectorAll("#navLinks a")];
+    const sections = navAnchors.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      progressEl.style.width = `${pct}%`;
+      toTopBtn.classList.toggle("visible", h.scrollTop > 450);
+
+      let current = sections[0]?.id;
+      for (const sec of sections) {
+        if (window.scrollY >= sec.offsetTop - 160) current = sec.id;
+      }
+      navAnchors.forEach(a => a.classList.toggle("active", a.getAttribute("href") === `#${current}`));
+    }, { passive: true });
+
+    toTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    // Mobile drawer
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    menuToggle.addEventListener("click", () => {
+      const open = mobileDrawer.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(open));
+    });
+    mobileDrawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+      mobileDrawer.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }));
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    // Shared LED Color State
+    const root = document.documentElement;
+    const swatches = [...document.querySelectorAll(".swatch")];
+    const quickLedLabel = document.getElementById("quickLedLabel");
+    let currentSwatchIdx = 0;
+
+    function applyLedColor(hex, rgb, name) {
+      root.style.setProperty("--led", hex);
+      root.style.setProperty("--led-rgb", rgb);
+      if (name) quickLedLabel.textContent = name;
+      swatches.forEach(s => s.classList.toggle("active", s.dataset.color === hex));
+    }
+
+    swatches.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        currentSwatchIdx = idx;
+        applyLedColor(btn.dataset.color, btn.dataset.rgb, btn.dataset.name);
+        showToast(`Glow set to ${btn.dataset.name}`);
+      });
+    });
+
+    document.getElementById("quickLedCycle").addEventListener("click", () => {
+      currentSwatchIdx = (currentSwatchIdx + 1) % swatches.length;
+      const s = swatches[currentSwatchIdx];
+      applyLedColor(s.dataset.color, s.dataset.rgb, s.dataset.name);
+    });
+
+    // 3D Tilt on Hero Photo
+    const heroTilt = document.getElementById("heroTilt");
+    heroTilt.addEventListener("mousemove", (e) => {
+      if (heroTilt.classList.contains("show-hotspots")) return;
+      const r = heroTilt.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width - 0.5) * 10;
+      const y = ((e.clientY - r.top) / r.height - 0.5) * -10;
+      heroTilt.style.transform = `perspective(900px) rotateX(${y}deg) rotateY(${x}deg)`;
+    });
+    heroTilt.addEventListener("mouseleave", () => {
+      heroTilt.style.transform = "perspective(900px) rotateX(0) rotateY(0)";
+    });
+
+    // Photo Hotspots
+    const spotData = {
+      enclosure: {
+        title: "Compact Red Enclosure",
+        desc: "Square maker housing with the Arun Hobbies badge and 4 accessible corner screws."
+      },
+      glow: {
+        title: "Diffused Top & Under-Glow",
+        desc: "Translucent seam and top mounting tab let the internal LED lighting radiate across the desk."
+      },
+      speakers: {
+        title: "Desk Speaker Pairing",
+        desc: "Designed to sit neatly alongside your PC or desk speakers for an atmospheric maker setup."
+      },
+      mat: {
+        title: "Built on the Workbench",
+        desc: "A true hobbyist build — sized cleanly to live on your desk or cutting mat."
+      }
+    };
+    const toggleHotspotsBtn = document.getElementById("toggleHotspotsBtn");
+    const hotspotCard = document.getElementById("hotspotCard");
+    const hotspotTitle = document.getElementById("hotspotTitle");
+    const hotspotDesc = document.getElementById("hotspotDesc");
+    const hotspotPins = [...document.querySelectorAll(".hotspot")];
+
+    toggleHotspotsBtn.addEventListener("click", () => {
+      const shown = heroTilt.classList.toggle("show-hotspots");
+      heroTilt.style.transform = "";
+      hotspotCard.classList.toggle("visible", shown);
+      toggleHotspotsBtn.textContent = shown ? "✕ Close Pins" : "📍 Inspect Setup";
+    });
+    document.getElementById("closeHotspot").addEventListener("click", () => {
+      heroTilt.classList.remove("show-hotspots");
+      hotspotCard.classList.remove("visible");
+      toggleHotspotsBtn.textContent = "📍 Inspect Setup";
+    });
+    hotspotPins.forEach(pin => {
+      pin.addEventListener("click", () => {
+        hotspotPins.forEach(p => p.classList.remove("active"));
+        pin.classList.add("active");
+        const info = spotData[pin.dataset.spot];
+        hotspotTitle.textContent = info.title;
+        hotspotDesc.textContent = info.desc;
+        hotspotCard.classList.add("visible");
+      });
+    });
+
+    // Lightbox modal
+    const modal = document.getElementById("lightboxModal");
+    const modalImg = document.getElementById("modalImg");
+    const modalCaption = document.getElementById("modalCaption");
+    function openLightbox(src, caption) {
+      modalImg.src = src;
+      modalCaption.textContent = caption || "";
+      modal.classList.add("open");
+    }
+    document.getElementById("zoomHeroBtn").addEventListener("click", () => {
+      openLightbox(document.getElementById("heroPhoto").src, "Momo Bot Desk Setup — Real Workbench Photo");
+    });
+    document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.classList.remove("open"); });
+
+    // Workbench Simulator + Web Audio Engine
+    const vizBarsEl = document.getElementById("vizBars");
+    const bars = Array.from({ length: 20 }, () => {
+      const b = document.createElement("div");
+      b.className = "viz-bar";
+      vizBarsEl.appendChild(b);
+      return b;
+    });
+
+    const workbench = document.getElementById("workbench");
+    const momoUnit = document.getElementById("momoUnit");
+    const coneL = document.getElementById("coneL");
+    const coneR = document.getElementById("coneR");
+    const rigFloorGlow = document.getElementById("rigFloorGlow");
+    const powerBtn = document.getElementById("powerBtn");
+    const simStatusText = document.getElementById("simStatusText");
+    const modeLabel = document.getElementById("modeLabel");
+    const brightnessSlider = document.getElementById("brightnessSlider");
+    const brightnessVal = document.getElementById("brightnessVal");
+
+    let simPower = true;
+    let simMode = "steady";
+    let simBrightness = 0.85;
+    let audioCtx = null;
+    let beatTimer = null;
+    let beatPlaying = false;
+    let audioPulse = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = "sine", gainVal = 0.12, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function triggerChirp() {
+      if (!simPower) { showToast("Turn Power ON to wake Momo Bot"); return; }
+      momoUnit.classList.add("blink");
+      setTimeout(() => momoUnit.classList.remove("blink"), 180);
+      audioPulse = 1;
+      const notes = [520, 680, 880, 640];
+      notes.forEach((n, i) => playTone(n + Math.random() * 60, 0.09, "triangle", 0.11, i * 0.065));
+    }
+
+    function triggerBoot() {
+      if (!simPower) togglePower(true);
+      audioPulse = 1;
+      [330, 440, 554, 659, 880].forEach((n, i) => playTone(n, 0.16, "sine", 0.11, i * 0.08));
+      showToast("Momo Bot booted up!");
+    }
+
+    let beatStep = 0;
+    const bassSeq = [110, 110, 146.8, 130.8, 110, 110, 164.8, 146.8];
+    function toggleBeat() {
+      const btn = document.getElementById("fxBeat");
+      if (beatPlaying) {
+        clearInterval(beatTimer);
+        beatPlaying = false;
+        btn.classList.remove("playing");
+        btn.innerHTML = "<span>🎵</span>Synth Beat";
+        return;
+      }
+      if (!simPower) togglePower(true);
+      beatPlaying = true;
+      btn.classList.add("playing");
+      btn.innerHTML = "<span>⏸️</span>Stop Beat";
+      if (simMode === "steady") setSimMode("beat");
+      beatTimer = setInterval(() => {
+        if (!simPower) return;
+        const note = bassSeq[beatStep % bassSeq.length];
+        if (beatStep % 2 === 0) {
+          playTone(note, 0.18, "sawtooth", 0.07);
+          audioPulse = 1;
+        } else {
+          playTone(note * 2, 0.08, "triangle", 0.05);
+          audioPulse = 0.55;
+        }
+        beatStep++;
+      }, 240);
+    }
+
+    function togglePower(forceOn) {
+      simPower = typeof forceOn === "boolean" ? forceOn : !simPower;
+      workbench.classList.toggle("off", !simPower);
+      momoUnit.classList.toggle("off", !simPower);
+      powerBtn.classList.toggle("off", !simPower);
+      powerBtn.textContent = simPower ? "● POWER ON" : "○ POWER OFF";
+      if (!simPower && beatPlaying) toggleBeat();
+      updateSimStatus();
+    }
+
+    function setSimMode(mode) {
+      simMode = mode;
+      document.querySelectorAll("#ledModes .mode-pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.mode === mode);
+      });
+      const names = { steady: "Steady", pulse: "Breathing", rainbow: "RGB Flow", beat: "Audio Sync" };
+      modeLabel.textContent = names[mode];
+      updateSimStatus();
+    }
+
+    function updateSimStatus() {
+      simStatusText.textContent = simPower ? `POWER ON · ${modeLabel.textContent.toUpperCase()} MODE` : "STANDBY · POWER OFF";
+    }
+
+    powerBtn.addEventListener("click", () => togglePower());
+    momoUnit.addEventListener("click", triggerChirp);
+    momoUnit.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); triggerChirp(); } });
+    document.getElementById("fxBoot").addEventListener("click", triggerBoot);
+    document.getElementById("fxChirp").addEventListener("click", triggerChirp);
+    document.getElementById("fxBeat").addEventListener("click", toggleBeat);
+
+    document.querySelectorAll("#ledModes .mode-pill").forEach(p => {
+      p.addEventListener("click", () => setSimMode(p.dataset.mode));
+    });
+
+    brightnessSlider.addEventListener("input", () => {
+      simBrightness = Number(brightnessSlider.value) / 100;
+      brightnessVal.textContent = `${brightnessSlider.value}%`;
+    });
+
+    // Simulator animation loop
+    let hue = 215;
+    let tick = 0;
+    function animateRig() {
+      tick += 0.05;
+      audioPulse *= 0.86;
+
+      if (!simPower) {
+        bars.forEach(b => { b.style.height = "8%"; b.style.opacity = ".25"; });
+        coneL.style.transform = "scale(1)";
+        coneR.style.transform = "scale(1)";
+      } else {
+        let level = simBrightness;
+        if (simMode === "pulse") {
+          level = simBrightness * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(tick * 1.4)));
+        } else if (simMode === "beat") {
+          level = Math.min(1, simBrightness * (0.35 + audioPulse * 0.95));
+        } else if (simMode === "rainbow") {
+          hue = (hue + 1.2) % 360;
+          const rgb = hslToRgb(hue / 360, 0.88, 0.58);
+          root.style.setProperty("--led", `rgb(${rgb.join(",")})`);
+          root.style.setProperty("--led-rgb", rgb.join(","));
+          quickLedLabel.textContent = "RGB Flow";
+        }
+
+        rigFloorGlow.style.opacity = String(level);
+        const coneScale = 1 + audioPulse * 0.09;
+        coneL.style.transform = `scale(${coneScale})`;
+        coneR.style.transform = `scale(${coneScale})`;
+
+        bars.forEach((b, i) => {
+          const wave = 0.2 + 0.3 * Math.sin(tick * 2 + i * 0.55);
+          const energy = beatPlaying || audioPulse > 0.05
+            ? Math.min(98, (18 + audioPulse * 78) * (0.5 + 0.5 * Math.abs(Math.sin(tick * 3 + i))))
+            : (12 + wave * 34 * level);
+          b.style.height = `${Math.max(10, energy)}%`;
+          b.style.opacity = String(0.45 + level * 0.55);
+        });
+      }
+      requestAnimationFrame(animateRig);
+    }
+    function hslToRgb(h, s, l) {
+      let r, g, b;
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1/6) return p + (q - p) * 6 * t;
+        if (t < 1/2) return q;
+        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+      };
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1/3); g = hue2rgb(p, q, h); b = hue2rgb(p, q, h - 1/3);
+      return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+    }
+    requestAnimationFrame(animateRig);
+
+    // X-Ray Explorer
+    const xrayDiagram = document.getElementById("xrayDiagram");
+    const xrayToggle = document.getElementById("xrayToggle");
+    const xrayInfo = document.getElementById("xrayInfo");
+    const partDetails = {
+      faceplate: {
+        title: "Faceplate & Arun Hobbies Badge",
+        desc: "Clean square maker front plate secured by four corner machine screws — easy to open, inspect, and customize."
+      },
+      diffuser: {
+        title: "Top Mounting Tab & Glowing Seam",
+        desc: "Translucent inner diffuser lets the LED light spill softly out of the sides, bottom, and top loop."
+      },
+      pcb: {
+        title: "Electronics Core (X-Ray View)",
+        desc: "Inside the housing lives the compact electronics module you wire up during the DIY assembly journey."
+      },
+      hardware: {
+        title: "4× Corner Fasteners",
+        desc: "Tool-friendly hardware keeps the enclosure sturdy on your desk while letting makers reopen it anytime."
+      }
+    };
+    xrayToggle.addEventListener("click", () => {
+      const on = xrayDiagram.classList.toggle("xray-on");
+      xrayToggle.textContent = on ? "👁️ Assembled View" : "🔬 Toggle X-Ray";
+    });
+    document.querySelectorAll(".part-pin").forEach(pin => {
+      pin.addEventListener("click", () => {
+        document.querySelectorAll(".part-pin").forEach(p => p.classList.remove("active"));
+        pin.classList.add("active");
+        if (pin.dataset.part === "pcb") {
+          xrayDiagram.classList.add("xray-on");
+          xrayToggle.textContent = "👁️ Assembled View";
+        }
+        const d = partDetails[pin.dataset.part];
+        xrayInfo.innerHTML = `<h4>${d.title}</h4><p>${d.desc}</p>`;
+      });
+    });
+
+    // Persona tabs
+    const personaCopy = {
+      beginner: "Great if you're just getting curious about electronics — follow the steps, learn how components fit together, and finish with a glowing desk companion.",
+      maker: "Love tinkering at your cutting mat? Use Momo Bot as an approachable weekend build and customize its LED mood or desk placement.",
+      gift: "Looking for a memorable gift for a student or tech hobbyist? A compact DIY robot kit is far more rewarding than a pre-made trinket."
+    };
+    document.querySelectorAll("[data-persona]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-persona]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("personaBox").textContent = personaCopy[btn.dataset.persona];
+      });
+    });
+
+    // Interactive Build Journey & Checklist
+    const stepPreviews = [
+      { emoji: "📦", title: "Stage 1: Unbox & Sort", desc: "Clear a small workspace, inspect the enclosure and components, and get ready to build." },
+      { emoji: "🪛", title: "Stage 2: Assemble & Fasten", desc: "Route the internal wiring cleanly, align the glowing seam, and tighten the 4 corner screws." },
+      { emoji: "✨", title: "Stage 3: Power Up & Enjoy", desc: "Switch it on beside your desk speakers, pick your favorite glow, and show off your build!" }
+    ];
+    let activeStepIdx = 0;
+    const stepCards = [...document.querySelectorAll(".step-card")];
+    const stepPreview = document.getElementById("stepPreview");
+    const progressFill = document.getElementById("progressFill");
+    const progressLabel = document.getElementById("progressLabel");
+    const checkboxes = [...document.querySelectorAll("#checklist input[type='checkbox']")];
+
+    function updateProgress() {
+      const checked = checkboxes.filter(c => c.checked).length;
+      checkboxes.forEach(c => c.closest(".check-item").classList.toggle("done", c.checked));
+      const pct = checked > 0 ? Math.round((checked / checkboxes.length) * 100) : Math.round(((activeStepIdx + 1) / 3) * 33);
+      progressFill.style.width = `${Math.max(15, pct)}%`;
+      progressLabel.textContent = `Step ${activeStepIdx + 1} of 3 · ${checked}/${checkboxes.length} tasks checked`;
+      if (checked === checkboxes.length) showToast("Build complete! Ready to power up Momo Bot ✨");
+    }
+
+    stepCards.forEach(card => {
+      card.addEventListener("click", () => {
+        activeStepIdx = Number(card.dataset.step);
+        stepCards.forEach(c => c.classList.toggle("active", c === card));
+        const s = stepPreviews[activeStepIdx];
+        stepPreview.innerHTML = `<div class="step-stage-emoji">${s.emoji}</div><strong>${s.title}</strong><p>${s.desc}</p>`;
+        updateProgress();
+      });
+    });
+    checkboxes.forEach(c => c.addEventListener("change", updateProgress));
+
+    // Gallery Lightbox + Local Photo Preview
+    document.getElementById("galleryGrid").addEventListener("click", (e) => {
+      const card = e.target.closest(".gallery-card");
+      if (!card) return;
+      const img = card.querySelector("img");
+      if (img && img.style.display !== "none" && img.complete && img.naturalWidth > 0) {
+        openLightbox(img.src, card.dataset.caption);
+      } else {
+        showToast("Use 'Preview Your Photo' to test an image in this slot!");
+      }
+    });
+
+    document.getElementById("customPhotoInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const cards = [...document.querySelectorAll(".gallery-card")];
+      const target = cards.find(c => c.querySelector(".placeholder")?.style.display !== "none") || cards[1];
+      const img = target.querySelector("img");
+      const ph = target.querySelector(".placeholder");
+      img.src = url;
+      img.style.display = "block";
+      if (ph) ph.style.display = "none";
+      target.dataset.caption = `Preview: ${file.name}`;
+      showToast(`Loaded ${file.name} into gallery!`);
+    });
+
+    // Interactive Order Customizer
+    const UNIT_PRICE = 999;
+    let qty = 1;
+    let selectedStyle = "Red Case + Blue LED";
+    const qtyVal = document.getElementById("qtyVal");
+    const totalPrice = document.getElementById("totalPrice");
+    const unitBreakdown = document.getElementById("unitBreakdown");
+    const buyerName = document.getElementById("buyerName");
+    const buyerCity = document.getElementById("buyerCity");
+    const msgPreview = document.getElementById("msgPreview");
+    const orderButton = document.getElementById("orderButton");
+
+    function updateOrderSummary() {
+      const total = qty * UNIT_PRICE;
+      qtyVal.textContent = qty;
+      totalPrice.textContent = `₹${total.toLocaleString("en-IN")}`;
+      unitBreakdown.textContent = `${qty} × ₹${UNIT_PRICE}`;
+
+      const parts = [
+        `Hi Arun Hobbies! I'd like to order ${qty}× Momo Bot DIY Kit (${selectedStyle}) — Estimated kit total: ₹${total.toLocaleString("en-IN")}.`
+      ];
+      if (buyerName.value.trim()) parts.push(`Name: ${buyerName.value.trim()}`);
+      if (buyerCity.value.trim()) parts.push(`Location: ${buyerCity.value.trim()}`);
+      parts.push("Please confirm availability and shipping details.");
+
+      const fullMsg = parts.join(" ");
+      msgPreview.textContent = fullMsg;
+      orderButton.href = `https://wa.me/91XXXXXXXXXX?text=${encodeURIComponent(fullMsg)}`;
+    }
+
+    document.getElementById("qtyMinus").addEventListener("click", () => { if (qty > 1) { qty--; updateOrderSummary(); } });
+    document.getElementById("qtyPlus").addEventListener("click", () => { if (qty < 20) { qty++; updateOrderSummary(); } });
+    document.querySelectorAll("#styleOptions .mode-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#styleOptions .mode-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedStyle = btn.dataset.style;
+        updateOrderSummary();
+      });
+    });
+    buyerName.addEventListener("input", updateOrderSummary);
+    buyerCity.addEventListener("input", updateOrderSummary);
+    document.getElementById("copyOrderBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(msgPreview.textContent);
+        showToast("Order message copied to clipboard!");
+      } catch {
+        showToast("Select and copy the message preview above.");
+      }
+    });
+    updateOrderSummary();
+
+    // FAQ Accordion & Filter
+    const faqItems = [...document.querySelectorAll("#faqList .faq-item")];
+    faqItems.forEach(item => {
+      item.querySelector(".faq-q").addEventListener("click", () => item.classList.toggle("open"));
+    });
+
+    const faqToggleAll = document.getElementById("faqToggleAll");
+    let allOpen = false;
+    faqToggleAll.addEventListener("click", () => {
+      allOpen = !allOpen;
+      faqItems.forEach(i => i.classList.toggle("open", allOpen));
+      faqToggleAll.textContent = allOpen ? "Collapse All" : "Expand All";
+    });
+
+    document.getElementById("faqSearch").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      faqItems.forEach(item => {
+        const match = item.textContent.toLowerCase().includes(q);
+        item.style.display = match ? "" : "none";
+        if (q && match) item.classList.add("open");
+      });
+    });
+  </script>
+</body>
+</html>
